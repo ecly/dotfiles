@@ -55,10 +55,15 @@ vim.o.signcolumn = 'yes' -- Always show signcolumn
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 
--- Diagnostics: underline + virtual text, not updated while typing
+-- Diagnostics: underline + virtual text, not updated while typing. Hints
+-- (e.g. pyrefly's "may be unused", already greyed out) get no inline text.
 vim.diagnostic.config({
     underline = true,
-    virtual_text = {spacing = 0, prefix = "■"},
+    virtual_text = {
+        spacing = 0,
+        prefix = "■",
+        severity = {min = vim.diagnostic.severity.INFO}
+    },
     update_in_insert = false
 })
 

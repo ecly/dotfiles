@@ -35,6 +35,56 @@ vim.lsp.config("protols", {
     init_options = {include_paths = {"proto/vendor", "proto/schemas"}}
 })
 
+-- Follow the markdown link under the cursor. For [text](page) marksman offers
+-- every page.md in the workspace (a subfolder can have its own page.md); like
+-- vimwiki, open the one next to the current note and list the rest only when
+-- none is there.
+local function follow_link()
+    vim.lsp.buf.definition({
+        on_list = function(what)
+            local here = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+            local items, nearby = {}, {}
+            for _, item in ipairs(what.items) do
+                local f = vim.fs.normalize(item.filename)
+                if not vim.iter(items):any(function(i)
+                    return vim.fs.normalize(i.filename) == f
+                end) then
+                    table.insert(items, item)
+                    if vim.fs.dirname(f) == here then
+                        table.insert(nearby, item)
+                    end
+                end
+            end
+            if #items > 1 and #nearby == 1 then items = nearby end
+            if #items == 1 then
+                vim.cmd("normal! m'") -- so <BS> (<C-o>) comes back here
+                vim.cmd.edit(vim.fn.fnameescape(items[1].filename))
+                vim.api.nvim_win_set_cursor(0, {items[1].lnum, items[1].col - 1})
+            else
+                vim.fn.setqflist({}, " ", {title = what.title, items = items})
+                vim.cmd("botright copen")
+            end
+        end
+    })
+end
+
+-- Markdown notes (replaces vimwiki): marksman follows links like
+-- [text](page) and [text](page.md). Links between files only resolve inside a
+-- workspace, so a notes folder needs a .marksman.toml (or a .git) at its root.
+vim.lsp.config("marksman", {
+    on_attach = function(_, buf)
+        local function map(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, {buffer = buf, desc = desc})
+        end
+        map("<CR>", follow_link, "Follow link")
+        map("<BS>", "<C-o>", "Go back")
+        local link = [=[\[[^]]*\]([^)]\+)]=]
+        map("<leader><Tab>", function() vim.fn.search(link, "w") end, "Next link")
+        map("<leader><S-Tab>", function() vim.fn.search(link, "bw") end,
+            "Previous link")
+    end
+})
+
 -- Python: ruff (lint diagnostics + code actions) and one type checker, picked
 -- in settings.lua. root_markers come from nvim-lspconfig, so the project root
 -- is found per buffer, and both find the project's .venv (and with it the

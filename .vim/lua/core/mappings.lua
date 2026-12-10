@@ -53,8 +53,8 @@ map("n", "<C-p>", [[<cmd> lua require('telescope.builtin').find_files()<CR>]],
 map("n", "<C-n>", ":NvimTreeToggle<CR>", default_options)
 map("n", "<leader>r", ":NvimTreeRefresh<CR>", default_options)
 map("n", "<C-s>", ":MarkdownPreview<CR>", default_options)
-map("n", "<leader><Tab>", "<Plug>VimwikiNextLink", default_options)
-map("n", "<leader><S-Tab>", "<Plug>VimwikiPrevLink", default_options)
+-- markdown link keys (<CR>, <BS>, <leader><Tab>) are set per buffer when
+-- marksman attaches, see plugins/lsp/lsp.lua
 
 -- Extra vim-slime bindings to send buffer paths.
 map("n", "<C-c>f", function()

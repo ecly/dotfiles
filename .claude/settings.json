@@ -1,4 +1,7 @@
 {
+  "env": {
+    "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG": "1"
+  },
   "permissions": {
     "allow": [
       "WebSearch",
