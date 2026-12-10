@@ -1,5 +1,5 @@
 personality = "pragmatic"
-model = "gpt-5.6-sol"
+model = "gpt-6-sol"
 model_reasoning_effort = "high"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
@@ -7,130 +7,121 @@ sandbox_mode = "workspace-write"
 [projects."/Users/ecly/Programming/work/twain"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/backfill-agent-knowledge"]
-trust_level = "trusted"
-
-[projects."/Users/ecly/Programming/work/twain/introduce-modes"]
-trust_level = "trusted"
-
-[projects."/Users/ecly/Programming/work/twain/idle-dev-stands"]
+[projects."/Users/ecly"]
 trust_level = "trusted"
 
 [projects."/Users/ecly/Programming/work/twain/main"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/harden-gemini-afc-timeouts"]
+[projects."/Users/ecly/Programming/work/twain/workflow-mcp"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/onboarding-bug"]
+[projects."/Users/ecly/Programming/work/twain/refactoring-next-steps"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/tim-credit-cap"]
+[projects."/Users/ecly/Programming/work/twain/monitor-bug"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/public-api-endpoint"]
+[projects."/Users/ecly/Programming/work/twain/kooperativa-provider"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/slow-integration-tests"]
+[projects."/Users/ecly/Programming/work/twain/netrows-api-integrations"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/diverge-buckets"]
+[projects."/Users/ecly/Programming/work/twain/netrows-429-issues"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/slow-kb"]
+[projects."/Users/ecly/Programming/work/twain/more-mcp-functionality"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/parallel-429"]
+[projects."/Users/ecly/Programming/work/twain/abm-prospecting-integrations"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/no-insights-found"]
+[projects."/Users/ecly/Programming/work/twain/wkflow-engagement-sink"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/mcp-campaign-and-workflow-pricing"]
+[projects."/Users/ecly/Programming/work/twain/workflow-spec-schema"]
 trust_level = "trusted"
 
-[projects."/private/tmp/claude-501/-Users-ecly/ace8ff8d-0316-4f77-9496-68535e097783/scratchpad"]
+[projects."/Users/ecly/Programming/work/twain/campaign-analysis"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/relationship-partial"]
+[projects."/Users/ecly/Programming/work/twain/reasoning-context"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/missing-context-for-warning"]
+[projects."/Users/ecly/Programming/work/twain/phone-number-support"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/mcp-improvements"]
+[projects."/Users/ecly/Programming/work/twain/post-about-changing-jobs"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/bad-provided-name"]
+[projects."/Users/ecly/Programming/work/twain/workflow-credits"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/workflow-job-event"]
+[projects."/Users/ecly/Programming/work/twain/server-owned-onboarding-gate"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/auto-feature-flag"]
+[projects."/Users/ecly/Programming/work/twain/kooperativa-waterfalls"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/integration-test-speedup"]
+[projects."/Users/ecly/Programming/work/twain/gemini-flash-versions-retiring"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/batch-individual-lead-event"]
+[projects."/Users/ecly/Programming/work/twain/workflow-changed-and-groups"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/wrong-website"]
+[projects."/Users/ecly/Programming/work/twain/company-from-website"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/level-alignment-issues"]
+[projects."/Users/ecly/Programming/work/twain/prospecting-query-formats"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/monitor-feature"]
+[projects."/Users/ecly/Programming/work/twain/website-company-tenants"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/outreach-transient-transport-retries"]
+[projects."/Users/ecly/Programming/work/twain/import-repeated-personal-email"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/linkedin-found-tag"]
+[projects."/Users/ecly/Programming/work/twain/.bare/.claude/worktrees/agent-a21b149f36a7fdc85"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/better-concurrency"]
+[projects."/Users/ecly/Programming/work/twain/kooperativa-company-unreachable"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/better-ultra-social-proof-section"]
+[projects."/Users/ecly/Programming/work/twain/persona-fit-follow-up"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/ashby-kb-test"]
+[projects."/Users/ecly/Programming/work/twain/flow-handoff-send-account"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/email-name-mismatch-surname-scoring"]
+[projects."/Users/ecly/Programming/work/twain/workflow-import-run-id"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/company-website-miss-noise"]
+[projects."/Users/ecly/Programming/work/twain/crm-export-one"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/search-fallbacks"]
+[projects."/Users/ecly/Programming/work/twain/opt-in-ci-for-non-main-prs"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/wrong-insight-format"]
+[projects."/Users/ecly/Programming/work/twain/rate-limit-redis-reconnect"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/recover-li"]
+[projects."/Users/ecly/Programming/work/twain/netrows-domain-page"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/fixmonitor"]
+[projects."/Users/ecly/Programming/work/twain/dev-stands-on-demand"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/auto-triage-and-monitor-credit-fields"]
+[projects."/Users/ecly/Programming/work/twain/checked-company-website"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/slack-notification-monitor"]
+[projects."/private/tmp/claude-501/-Users-ecly-Programming-work-twain-main/3616da22-66f4-4560-8119-267be153987f/scratchpad/flow-crm-export-result"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/mcp-fixes"]
+[projects."/private/tmp/claude-501/-Users-ecly-Programming-work-twain-main/3616da22-66f4-4560-8119-267be153987f/scratchpad/crm-token-refresh-lock"]
 trust_level = "trusted"
 
-[projects."/Users/ecly/Programming/work/twain/account-feature-flags"]
-trust_level = "trusted"
-
-[projects."/Users/ecly/Programming/work/twain/refactor-be"]
+[projects."/Users/ecly/Programming/work/twain/flow-contact-details-reuse"]
 trust_level = "trusted"
 
 [sandbox_workspace_write]
@@ -140,10 +131,15 @@ web_search = "live"
 [notice.model_migrations]
 "gpt-5.2-codex" = "gpt-5.3-codex"
 "gpt-5.1-codex-max" = "gpt-5.4"
+"gpt-5.6-sol" = "gpt-6-sol"
+
+[tui]
+screen_reader_detection_done = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
 "gpt-5.6-sol" = 4
+"gpt-6.1-sol" = 4
 
 [mcp_servers.sentry]
 url = "https://mcp.sentry.dev/mcp"
