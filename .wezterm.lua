@@ -45,6 +45,9 @@ config.hide_tab_bar_if_only_one_tab = true
 config.adjust_window_size_when_changing_font_size = false
 config.window_decorations = "RESIZE"
 
+-- No macOS alert sound on terminal bells; tmux still marks the window
+config.audible_bell = "Disabled"
+
 config.keys = {
     {
         key = '=',
