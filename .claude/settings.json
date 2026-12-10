@@ -18,20 +18,18 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git branch:*)",
-      "Bash(git show:*)"
+      "Bash(git show:*)",
+      "mcp__claude_ai_Asana__update_tasks",
+      "mcp__claude_ai_Asana__add_comment",
+      "mcp__asana__update_tasks"
     ]
   },
-  "model": "claude-fable-5[1m]",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
         "matcher": "",
         "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/ecly/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
-          },
           {
             "type": "command",
             "command": "/Users/ecly/.claude/hooks/tmux-busy.sh off"
@@ -56,11 +54,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/ecly/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
-          },
-          {
-            "type": "command",
             "command": "/Users/ecly/.claude/hooks/tmux-busy.sh on"
           }
         ]
@@ -77,16 +70,6 @@
           {
             "type": "command",
             "command": "/Users/ecly/.claude/hooks/tmux-busy.sh off"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/ecly/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
           }
         ]
       }
@@ -111,26 +94,26 @@
             "command": "/Users/ecly/.claude/hooks/tmux-bell.sh"
           }
         ]
-      },
+      }
+    ],
+    "PreToolUse": [
       {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/ecly/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
+            "command": "/Users/ecly/.claude/hooks/tmux-busy.sh on"
           }
         ]
       }
     ],
-    "PermissionRequest": [
+    "PostToolUse": [
       {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/ecly/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
+            "command": "/Users/ecly/.claude/hooks/tmux-busy.sh on"
           }
         ]
       }
@@ -138,15 +121,32 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/ecly/.claude/statusline-command.sh"
+    "command": "bash /Users/ecly/.claude/statusline-command.sh",
+    "refreshInterval": 5
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
     "code-simplifier@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": false
+    "superpowers@claude-plugins-official": false,
+    "vanta-mcp-plugin@claude-plugins-official": true,
+    "asana@claude-plugins-official": true,
+    "incident-io@claude-plugins-official": true
   },
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    }
+  },
   "tui": "default",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "editorMode": "vim",
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "voiceEnabled": true
 }

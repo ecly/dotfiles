@@ -41,6 +41,13 @@ fi
 # Rate limit segment — omitted entirely if fields are absent (before first API response)
 five_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 week_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+five_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty | floor')
+
+# Local wall-clock time the 5h window resets (BSD date first, GNU fallback)
+five_reset_hm=""
+if [ -n "$five_reset" ]; then
+  five_reset_hm=$(date -r "$five_reset" +%H:%M 2>/dev/null || date -d "@$five_reset" +%H:%M 2>/dev/null)
+fi
 
 if [ -z "$five_pct" ] || [ -z "$week_pct" ]; then
   # No rate limit data yet — print cwd, plus the model segment if available
@@ -72,7 +79,14 @@ else
 
   # Build the plain-text versions to measure visible widths (no ANSI codes).
   # The model segment (if any) sits just left of the rate-limit segment.
-  rate_plain=$(printf '[5h %d%% | wk %d%%]' "$five_int" "$week_int")
+  if [ -n "$five_reset_hm" ]; then
+    five_reset_seg=$(printf " ${DIM}@%s${RESET}" "$five_reset_hm")
+    five_reset_plain=" @$five_reset_hm"
+  else
+    five_reset_seg=""
+    five_reset_plain=""
+  fi
+  rate_plain=$(printf '[5h %d%%%s | wk %d%%]' "$five_int" "$five_reset_plain" "$week_int")
   if [ -n "$model_seg_plain" ]; then
     right_plain="$model_seg_plain $rate_plain"
   else
@@ -95,8 +109,8 @@ else
   right_len=${#right_plain}
 
   if [ -n "$width" ] && [ "$width" -gt 0 ]; then
-    # Leave 3 columns: 2 for Claude Code's statusline left indent plus 1 right margin
-    available=$((width - 3))
+    # Leave 4 columns: Claude Code pads the statusline row by 2 on each side
+    available=$((width - 4))
     gap=$((available - left_len - right_len))
   else
     gap=0
@@ -112,11 +126,11 @@ else
   if [ "$gap" -gt 0 ]; then
     # Right-aligned: cwd, padding spaces, model segment, usage segment
     padding=$(printf '%*s' "$gap" '')
-    printf "${CYAN}%s${RESET}%s%s${DIM}[${RESET}${DIM}5h${RESET} ${five_color}%d%%${RESET} ${DIM}|${RESET} ${DIM}wk${RESET} ${week_color}%d%%${RESET}${DIM}]${RESET}" \
-      "$cwd" "$padding" "$model_prefix" "$five_int" "$week_int"
+    printf "${CYAN}%s${RESET}%s%s${DIM}[${RESET}${DIM}5h${RESET} ${five_color}%d%%${RESET}%s ${DIM}|${RESET} ${DIM}wk${RESET} ${week_color}%d%%${RESET}${DIM}]${RESET}" \
+      "$cwd" "$padding" "$model_prefix" "$five_int" "$five_reset_seg" "$week_int"
   else
     # Fallback: cwd, single space, model segment, usage segment
-    printf "${CYAN}%s${RESET} %s${DIM}[${RESET}${DIM}5h${RESET} ${five_color}%d%%${RESET} ${DIM}|${RESET} ${DIM}wk${RESET} ${week_color}%d%%${RESET}${DIM}]${RESET}" \
-      "$cwd" "$model_prefix" "$five_int" "$week_int"
+    printf "${CYAN}%s${RESET} %s${DIM}[${RESET}${DIM}5h${RESET} ${five_color}%d%%${RESET}%s ${DIM}|${RESET} ${DIM}wk${RESET} ${week_color}%d%%${RESET}${DIM}]${RESET}" \
+      "$cwd" "$model_prefix" "$five_int" "$five_reset_seg" "$week_int"
   fi
 fi
