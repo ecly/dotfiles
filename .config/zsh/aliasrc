@@ -1,9 +1,16 @@
 #!/bin/bash
 
-# alias for dotfiles handling, also making sure that zsh completion works
-alias dot='git --git-dir=$HOME/.dots.git/ --work-tree=$HOME' # dotfile handling
-compdef dot='git'
-setopt complete_aliases
+# alias for dotfiles handling (bare repo). For completion, zsh expands the
+# alias and git's completion reads the --git-dir/--work-tree paths, so files
+# and branches come from the dotfiles repo. Double quotes so $HOME is expanded
+# here: the completion can't expand a literal $HOME itself. Don't add
+# `compdef dot=git` / `setopt complete_aliases`: they hide those paths.
+alias dot="git --git-dir=$HOME/.dots.git/ --work-tree=$HOME"
+# `dot add <Tab>` also offers untracked files, and for a work tree of all of
+# $HOME git then scans the entire home dir (minutes; the shell hangs). Offer
+# only modified files there; type new files in full. Plain `git add` is unchanged.
+zstyle -e ':completion:*:*:git-add:argument-rest:*' tag-order \
+    '[[ $GIT_WORK_TREE == $HOME ]] && reply=(modified-files -) || reply=()'
 
 alias shutdown="systemctl poweroff"
 # shellcheck disable=SC2139

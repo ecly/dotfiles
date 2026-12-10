@@ -153,20 +153,24 @@ if [ -f "$HOME/.local/share/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOM
 
 bindkey '^ ' autosuggest-accept # use ctrl+space to accept auto-suggestions
 
-# Automatically load pyenv
-if _has pyenv; then
-    eval "$(pyenv init -)"
-fi
-
 # fix poetry nonsense: https://github.com/python-poetry/poetry/issues/2692
 export PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring"
 
 # Git worktree shortcuts
-# Usage: gwn new-feature-name
+# Usage: gwn new-feature-name [base-branch]
+
+
 function gwn() {
   local BRANCH_NAME="$1"
+  # Optional: branch to start a NEW branch from (e.g. main). Defaults to the current HEAD.
+  local BASE="$2"
   local DIR_NAME="$(basename "$BRANCH_NAME")"
   local NEW_DIR="../$DIR_NAME"
+
+  if [ -z "$BRANCH_NAME" ]; then
+    echo "Usage: gwn <branch> [base]"
+    return 1
+  fi
 
   echo "Fetching latest updates from remote..."
   git fetch origin -q
@@ -174,21 +178,35 @@ function gwn() {
   # 1. Check if the branch already exists locally
   if git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
     echo "Branch '$BRANCH_NAME' already exists. Linking to it..."
+    # The branch already has its own history, so a base makes no sense here
+    [ -n "$BASE" ] && echo "   (ignoring base '$BASE')"
     # Add worktree pointing to existing branch (no -b flag)
     git worktree add "$NEW_DIR" "$BRANCH_NAME" || return 1
-  # 2. Check if the branch exists on REMOTE (The new fix)
+  # 2. Check if the branch exists on REMOTE
   elif git show-ref --verify --quiet "refs/remotes/origin/$BRANCH_NAME"; then
     echo "Remote branch 'origin/$BRANCH_NAME' found. Checking it out..."
+    [ -n "$BASE" ] && echo "   (ignoring base '$BASE')"
     # We purposefully OMIT the -b flag here.
     # This triggers Git's auto-tracking behavior (DWIM).
     git worktree add "$NEW_DIR" "$BRANCH_NAME" || return 1
   # 3. Create new branch
   else
-    echo "Branch '$BRANCH_NAME' not found. Creating new branch..."
-    # Create new branch and worktree (use -b flag)
-    git worktree add -b "$BRANCH_NAME" "$NEW_DIR" || return 1
+    # Start from the given base, or from the current branch when none is given
+    local START_POINT="${BASE:-HEAD}"
+    # Prefer the freshly fetched remote version (origin/main over a possibly stale local main).
+    # Anything without an origin/ counterpart (local branch, tag, SHA, origin/main) is used as-is.
+    if [ -n "$BASE" ] && git show-ref --verify --quiet "refs/remotes/origin/$BASE"; then
+      START_POINT="origin/$BASE"
+    fi
+    echo "Branch '$BRANCH_NAME' not found. Creating it from $START_POINT..."
+    # Create new branch and worktree (use -b flag).
+    # --no-track: branching from origin/main would otherwise set origin/main as the upstream,
+    # making `git pull` pull main and `git push` refuse the name mismatch.
+    # The first `git push -u origin HEAD` sets the proper upstream instead.
+    git worktree add --no-track -b "$BRANCH_NAME" "$NEW_DIR" "$START_POINT" || return 1
   fi
 
+  # Copied from the current directory, regardless of which base the new branch uses
   local FILES_TO_COPY=(".secrets.env" ".env")
   echo "Copying configuration files..."
   for file in "${FILES_TO_COPY[@]}"; do
@@ -197,7 +215,6 @@ function gwn() {
       echo "   └── Copied $file"
     fi
   done
-
 
   local REPO_ROOT="$(git rev-parse --show-toplevel)"
   local PARENT_DIR="$(dirname "$REPO_ROOT")"
