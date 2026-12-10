@@ -15,4 +15,6 @@ allow-multiline = false
 # Allow default arguments like, e.g., `data: List[str] = fastapi.Query(None)`.
 # Reference: https://github.com/openzim/_python-bootstrap/issues/16
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
-ocstring-code-line-length = "dynamic"
+
+[tool.ruff.format]
+docstring-code-line-length = "dynamic"
