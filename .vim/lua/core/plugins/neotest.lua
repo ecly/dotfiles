@@ -3,7 +3,7 @@ local M = {
     "nvim-neotest/neotest",
     dependencies = {
         "nvim-neotest/nvim-nio", "nvim-lua/plenary.nvim",
-        "antoinemadec/FixCursorHold.nvim", "nvim-neotest/neotest-python",
+        "nvim-neotest/neotest-python",
         "nvim-neotest/neotest-go", -- Debug setup
         "mfussenegger/nvim-dap", "mfussenegger/nvim-dap-python"
     },
@@ -16,8 +16,10 @@ local M = {
 
         require("neotest").setup({
             adapters = {
+                -- No `python` option: neotest-python finds $VIRTUAL_ENV or the
+                -- `.venv` in the project root by itself (uv's default), and
+                -- falls back to python3 when there is none.
                 require("neotest-python")({
-                    python = ".venv/bin/python",
                     args = args,
                     dap = {justMyCode = false, console = "integratedTerminal"}
                 })
@@ -36,9 +38,7 @@ local M = {
         -- vim.keymap.set('n', '<Leader>dl', function() require('dap').run_last() end)
         -- vim.keymap.set({'n', 'v'}, '<Leader>dh', function()
         --
-
-        require('dap-python').setup('.venv/bin/python')
-        require('dap-python').test_runner = 'pytest'
+        -- dap-python is set up in dap.lua.
     end
 }
 

@@ -1,15 +1,5 @@
-local lsp_utils = require("core.plugins.lsp.utils")
-local utils = require("core.utils")
-
--- setup capabilities with blink
-local has_blink, blink = pcall(require, "blink.cmp")
-local capabilities = vim.tbl_deep_extend("force", {}, vim.lsp.protocol
-                                             .make_client_capabilities(),
-                                         has_blink and
-                                             blink.get_lsp_capabilities() or {})
-
+local python = require("core.python")
 local settings = require("core.settings")
-local servers = settings.mason_lspconfig_installer_ensure_installed
 
 -- Only enable logging if necessary. It can cause slow performance when file grows too big.
 -- https://github.com/LazyVim/LazyVim/discussions/326#discussioncomment-11454517
@@ -24,19 +14,12 @@ vim.g.loaded_perl_provider = 0
 -- this needs to be called before setting up lsps
 -- to ensure the right config is available.
 require("mason").setup()
-for _, lsp in ipairs(servers) do
-    vim.lsp.enable(lsp, {
-        on_attach = function(client, bufnr)
-            lsp_utils.custom_lsp_attach(client, bufnr)
-        end,
-        -- before_init = function(_, config)
-        --   if lsp == "pyright" then
-        --     config.settings.python.pythonPath = utils.get_python_path(config.root_dir)
-        --   end
-        -- end,
-        capabilities = capabilities,
-        flags = {debounce_text_changes = 150}
-    })
+
+-- Shared by every server: blink's completion capabilities. Requiring blink
+-- here also loads it before the first server starts (it's lazy on InsertEnter).
+local has_blink, blink = pcall(require, "blink.cmp")
+if has_blink then
+    vim.lsp.config("*", {capabilities = blink.get_lsp_capabilities()})
 end
 
 vim.lsp.config("yamlls", {
@@ -45,7 +28,6 @@ vim.lsp.config("yamlls", {
 })
 
 vim.lsp.config("protols", {
-    capabilities = capabilities,
     on_attach = function(client, _)
         client.server_capabilities.documentFormattingProvider = false
         client.server_capabilities.documentRangeFormattingProvider = false
@@ -53,17 +35,44 @@ vim.lsp.config("protols", {
     init_options = {include_paths = {"proto/vendor", "proto/schemas"}}
 })
 
+-- Python: ruff (lint diagnostics + code actions) and one type checker, picked
+-- in settings.lua. root_markers come from nvim-lspconfig, so the project root
+-- is found per buffer, and both find the project's .venv (and with it the
+-- Python version, e.g. a uv project's 3.15) on their own.
+
+-- Start a server from the project's .venv when the project pins the tool
+-- (e.g. `uv add --dev ruff`), so it matches CI; else use Mason's.
+local function venv_cmd(name, ...)
+    local args = {...}
+    return function(dispatchers, config)
+        -- a path inside the root, so the .venv search starts at the root itself
+        local from = config.root_dir and vim.fs.joinpath(config.root_dir, "_") or 0
+        local bin = python.venv_bin(name, from) or name
+        return vim.lsp.rpc.start(vim.list_extend({bin}, args), dispatchers,
+                                 {cwd = config.cmd_cwd, env = config.cmd_env})
+    end
+end
+
+vim.lsp.config("ruff", {cmd = venv_cmd("ruff", "server")})
+
+local function type_checker_attach(client, _)
+    -- ruff formats (via conform), treesitter highlights
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.documentRangeFormattingProvider = false
+    client.server_capabilities.semanticTokensProvider = nil
+end
+
+vim.lsp.config("pyrefly", {
+    cmd = venv_cmd("pyrefly", "lsp"),
+    on_attach = type_checker_attach,
+    -- Pyrefly hides type errors in projects without a pyrefly config
+    -- (typeCheckingMode "auto"); show them everywhere.
+    settings = {python = {pyrefly = {typeCheckingMode = "default"}}}
+})
+
 vim.lsp.config("ty", {
-    cmd = {"ty", "server"},
-    root_dir = vim.fs.root(0, {"pyproject.toml", "ty.toml", ".git"}),
-    capabilities = capabilities,
-    on_attach = function(client, _)
-        -- Disable formatting since I'm using ruff for it.
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
-        -- Disable semantic tokens, let's rely on treesitter instead
-        client.server_capabilities.semanticTokensProvider = nil
-    end,
+    cmd = venv_cmd("ty", "server"),
+    on_attach = type_checker_attach,
     settings = {
         ty = {
             -- You can override TOML settings here if needed
@@ -72,15 +81,8 @@ vim.lsp.config("ty", {
     }
 })
 
--- 2. Enable the server
-vim.lsp.enable("ty")
+-- Start exactly the servers listed in settings.lua. (00-mason.lua stops
+-- mason-lspconfig from also starting every other server Mason has installed.)
+vim.lsp.enable(settings.mason_lspconfig_installer_ensure_installed)
 
-vim.diagnostic.config({
-    -- Enable underline, use default values
-    underline = true,
-    virtual_text = {
-        spacing = 0,
-        prefix = "■",
-    },
-    update_in_insert = false,
-})
+-- (diagnostic display settings are in core/options.lua)

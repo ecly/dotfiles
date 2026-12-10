@@ -1,10 +1,7 @@
 -- quick fuzzy lookup of files
 --
-if vim.fn.has('macunix') then
-    FZF_BUILD_CMD = "arch -arm64 make"
-else
-    FZF_BUILD_CMD = "make"
-end
+-- has() returns 0/1, and 0 is truthy in Lua, so compare explicitly
+local FZF_BUILD_CMD = vim.fn.has('macunix') == 1 and "arch -arm64 make" or "make"
 local M = {
     'nvim-telescope/telescope.nvim',
     event = "VeryLazy",

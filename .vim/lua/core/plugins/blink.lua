@@ -43,8 +43,14 @@ local M = {
             signature = {enabled = true},
             cmdline = {enabled = true},
             sources = {
-                default = {"lsp", "path", "snippets", "buffer"},
+                default = {"lazydev", "lsp", "path", "snippets", "buffer"},
                 providers = {
+                    -- completes require() paths and module annotations in Lua
+                    lazydev = {
+                        name = "LazyDev",
+                        module = "lazydev.integrations.blink",
+                        score_offset = 100
+                    },
                     -- copilot = {
                     --     name = "copilot",
                     --     module = "blink-copilot",

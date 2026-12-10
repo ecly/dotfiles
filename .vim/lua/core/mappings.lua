@@ -6,9 +6,6 @@ local expr_options = {expr = true, silent = true}
 map("v", "p", '"_dp', default_options)
 map("v", "P", '"_dP', default_options)
 
--- Resource VIMRC
-map("n", "<leader>sv", ":luafile $MYVIMRC<CR>", default_options)
-
 -- Remove search highlight
 map("n", "<leader>/", ":nohlsearch<CR>", default_options)
 

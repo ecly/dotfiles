@@ -7,8 +7,6 @@ vim.g.loaded_netrwPlugin = 1
 vim.o.mouse = "a"
 -- Enable break indent
 vim.o.breakindent = true
--- Save undo history
-vim.o.undofile = true
 -- Set completevim.o to have a better completion experience
 vim.o.completeopt = 'menuone,noselect,preview'
 -- Lightline shows this already
@@ -42,7 +40,6 @@ vim.o.showmatch = true
 vim.o.backspace = 'indent,eol,start' -- Allow backspacing everything in insert
 vim.o.hlsearch = true -- Highlight searches
 vim.o.incsearch = true -- Search as typing
-vim.o.concealcursor = nil -- Never conceal anything on current line
 -- Persistent undo handling
 vim.o.undodir = vim.fn.expand('$HOME/.cache/nvim/undodir')
 vim.o.undofile = true
@@ -58,8 +55,12 @@ vim.o.signcolumn = 'yes' -- Always show signcolumn
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 
--- Use virtual text for diagnostics
-vim.diagnostic.config({ virtual_text = true })
+-- Diagnostics: underline + virtual text, not updated while typing
+vim.diagnostic.config({
+    underline = true,
+    virtual_text = {spacing = 0, prefix = "■"},
+    update_in_insert = false
+})
 
 -- Set colorscheme and true colors
 vim.o.termguicolors = true
@@ -71,24 +72,18 @@ vim.cmd [[
     set formatoptions=cqronlj
 ]]
 
--- Use wsl32yank if in WSL context
-vim.cmd [[
-    let uname = substitute(system('uname'),'\n','','')
-    if uname == 'Linux'
-        let lines = readfile("/proc/version")
-        if lines[0] =~ "Microsoft"
-          let g:clipboard = {
-                \   'name': 'win32yank-wsl',
-                \   'copy': {
-                \      '+': 'win32yank.exe -i --crlf',
-                \      '*': 'win32yank.exe -i --crlf',
-                \    },
-                \   'paste': {
-                \      '+': 'win32yank.exe -o --lf',
-                \      '*': 'win32yank.exe -o --lf',
-                \   },
-                \   'cache_enabled': 0,
-                \ }
-        endif
-    endif
-]]
+-- Use win32yank if in WSL (has("wsl") avoids running `uname` on every start)
+if vim.fn.has("wsl") == 1 then
+    vim.g.clipboard = {
+        name = "win32yank-wsl",
+        copy = {
+            ["+"] = "win32yank.exe -i --crlf",
+            ["*"] = "win32yank.exe -i --crlf"
+        },
+        paste = {
+            ["+"] = "win32yank.exe -o --lf",
+            ["*"] = "win32yank.exe -o --lf"
+        },
+        cache_enabled = 0
+    }
+end

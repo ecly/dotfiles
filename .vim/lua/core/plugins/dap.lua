@@ -1,5 +1,15 @@
-local utils = require("core.utils")
-local venv = utils.exists("./.venv/") and "./.venv" or nil
+-- Prompt for program arguments before starting, prefilled with the config's
+-- own args (e.g. `input` or `test` for an AoC solution reading sys.argv[1]).
+local function get_args(config)
+  local args = type(config.args) == "function" and (config.args() or {}) or config.args or {}
+  local args_str = type(args) == "table" and table.concat(args, " ") or args
+  config = vim.deepcopy(config)
+  config.args = function()
+    local input = vim.fn.input("Run with args: ", args_str)
+    return require("dap.utils").splitstr(vim.fn.expand(input))
+  end
+  return config
+end
 
 -- debugging setup
 local M = {
@@ -23,8 +33,8 @@ local M = {
             { "<leader>dC", function() dap.run_to_cursor() end, desc = "Run to Cursor", },
             { "<leader>dg", function() dap.goto_() end, desc = "Go to Line (No Execute)", },
             { "<leader>di", function() dap.step_into() end, desc = "Step Into", },
-            { "<leader>dk", function() dap.down() end, desc = "Down", },
-            { "<leader>dl", function() dap.up() end, desc = "Up", },
+            { "<leader>dj", function() dap.down() end, desc = "Down", },
+            { "<leader>dk", function() dap.up() end, desc = "Up", },
             { "<leader>dl", function() dap.run_last() end, desc = "Run Last", },
             { "<leader>dO", function() dap.step_out() end, desc = "Step Out", },
             { "<leader>do", function() dap.step_over() end, desc = "Step Over", },
@@ -33,8 +43,7 @@ local M = {
             { "<leader>ds", function() dap.session() end, desc = "Session", },
             { "<leader>dt", function() dap.terminate() end, desc = "Terminate", },
             { "<leader>dw", function() require("dap.ui.widgets").hover() end, desc = "Widgets", },
-            { "<leader>dPt", function() require("dap-python").test_method() end, desc = "Debug Method", ft = "python", },
-            { "<leader>dPc", function() require("dap-python").test_class() end, desc = "Debug Class", ft = "python", },
+            -- <leader>dP* (Python test method/class) are set in the dap-python spec below
           }
         end,
 
@@ -124,7 +133,12 @@ local M = {
       { "<leader>dPc", function() require('dap-python').test_class() end,  desc = "Debug Class",  ft = "python" },
     },
     config = function()
-      require("dap-python").setup(venv)
+      -- Run the debug adapter from Mason's debugpy (on $PATH), so projects don't
+      -- need debugpy installed. The program being debugged still runs on the
+      -- project's own Python: dap-python picks $VIRTUAL_ENV or a `.venv` in the
+      -- cwd / LSP root (e.g. a uv project's 3.15 venv).
+      require("dap-python").setup("debugpy-adapter")
+      require("dap-python").test_runner = "pytest"
     end,
   },
 }

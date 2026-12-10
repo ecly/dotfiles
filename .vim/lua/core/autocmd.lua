@@ -1,15 +1,9 @@
 -- Highlight on yank
-vim.cmd [[
-  augroup YankHighlight
-    autocmd!
-    autocmd TextYankPost * silent! lua vim.highlight.on_yank()
-  augroup end
-]]
+vim.api.nvim_create_autocmd("TextYankPost", {
+    group = vim.api.nvim_create_augroup("YankHighlight", {clear = true}),
+    -- vim.hl.hl_op replaces vim.hl.on_yank (deprecated in Neovim 0.13)
+    callback = function() vim.hl.hl_op() end
+})
 
--- Make <C-x><C-o> trigger LSP auto-completion
-vim.cmd [[
-  augroup Omnifunc
-    autocmd!
-    autocmd Filetype * setlocal omnifunc=v:lua.vim.lsp.omnifunc
-  augroup end
-]]
+-- No omnifunc autocmd needed: Neovim sets omnifunc to the LSP's when a server
+-- attaches, so <C-x><C-o> already uses it.

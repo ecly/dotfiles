@@ -1,5 +1,4 @@
 -- easy installation of lsps and integration with nvim
-vim.notify_once("Setting up mason")
 local settings = require("core.settings")
 
 local M = {
@@ -10,8 +9,10 @@ local M = {
     config = function()
         require("mason").setup({})
         require("mason-lspconfig").setup({
-            automatic_installation = true,
-            ensure_installed = settings.mason_lspconfig_installer_ensure_installed
+            ensure_installed = settings.mason_lspconfig_installer_ensure_installed,
+            -- Don't start every installed server (that ran ruff and ts_ls on
+            -- top of what's configured); lsp.lua enables the ones in settings.lua.
+            automatic_enable = false
         })
     end
 }
