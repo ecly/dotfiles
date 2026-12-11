@@ -35,37 +35,78 @@ vim.lsp.config("protols", {
     init_options = {include_paths = {"proto/vendor", "proto/schemas"}}
 })
 
--- Follow the markdown link under the cursor. For [text](page) marksman offers
--- every page.md in the workspace (a subfolder can have its own page.md); like
+-- Open what marksman found for a link. For [text](page) it offers every
+-- page.md in the workspace (a subfolder can have its own page.md); like
 -- vimwiki, open the one next to the current note and list the rest only when
 -- none is there.
+local function open_link_targets(found)
+    local here = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+    local items, nearby = {}, {}
+    for _, item in ipairs(found) do
+        local f = vim.fs.normalize(item.filename)
+        if not vim.iter(items):any(function(i)
+            return vim.fs.normalize(i.filename) == f
+        end) then
+            table.insert(items, item)
+            if vim.fs.dirname(f) == here then table.insert(nearby, item) end
+        end
+    end
+    if #items > 1 and #nearby == 1 then items = nearby end
+    if #items == 1 then
+        vim.cmd("normal! m'") -- so <BS> (<C-o>) comes back here
+        vim.cmd.edit(vim.fn.fnameescape(items[1].filename))
+        vim.api.nvim_win_set_cursor(0, {items[1].lnum, items[1].col - 1})
+    else
+        vim.fn.setqflist({}, " ", {title = "Definition", items = items})
+        vim.cmd("botright copen")
+    end
+end
+
+-- The target of the [text](target) link under the cursor, if any.
+local function link_under_cursor()
+    local line = vim.api.nvim_get_current_line()
+    local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+    for s, target, e in line:gmatch("()%[[^%]]*%]%(([^%)]+)%)()") do
+        if s <= col and col < e then return target end
+    end
+end
+
+-- Follow the markdown link under the cursor. When marksman knows no note for
+-- [text](page), open a new page.md next to this note instead (written on :w),
+-- as vimwiki did. vim.lsp.buf.definition() can't do that: with no result it
+-- only prints "No definition found".
 local function follow_link()
-    vim.lsp.buf.definition({
-        on_list = function(what)
-            local here = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
-            local items, nearby = {}, {}
-            for _, item in ipairs(what.items) do
-                local f = vim.fs.normalize(item.filename)
-                if not vim.iter(items):any(function(i)
-                    return vim.fs.normalize(i.filename) == f
-                end) then
-                    table.insert(items, item)
-                    if vim.fs.dirname(f) == here then
-                        table.insert(nearby, item)
-                    end
-                end
-            end
-            if #items > 1 and #nearby == 1 then items = nearby end
-            if #items == 1 then
-                vim.cmd("normal! m'") -- so <BS> (<C-o>) comes back here
-                vim.cmd.edit(vim.fn.fnameescape(items[1].filename))
-                vim.api.nvim_win_set_cursor(0, {items[1].lnum, items[1].col - 1})
-            else
-                vim.fn.setqflist({}, " ", {title = what.title, items = items})
-                vim.cmd("botright copen")
+    local buf = vim.api.nvim_get_current_buf()
+    local target = link_under_cursor()
+    vim.lsp.buf_request_all(buf, "textDocument/definition", function(client)
+        return vim.lsp.util.make_position_params(0, client.offset_encoding)
+    end, function(results)
+        local found = {}
+        for id, res in pairs(results) do
+            local client = vim.lsp.get_client_by_id(id)
+            local locations = res.result or {}
+            if not vim.islist(locations) then locations = {locations} end
+            if client then
+                vim.list_extend(found, vim.lsp.util.locations_to_items(
+                                    locations, client.offset_encoding))
             end
         end
-    })
+        if #found > 0 then return open_link_targets(found) end
+
+        -- only a relative link: not a URL, an #anchor or an absolute path
+        local page = target and target:gsub("#.*", "") or ""
+        if page == "" or page:match("^/") or page:match("^%a[%w+.-]*:") then
+            return vim.notify("No link to follow", vim.log.levels.INFO)
+        end
+        local path = vim.fs.joinpath(
+                         vim.fs.dirname(vim.api.nvim_buf_get_name(buf)), page)
+        -- [text](page) means page.md, unless a file named page exists
+        if not vim.uv.fs_stat(path) and not path:match("%.md$") then
+            path = path .. ".md"
+        end
+        vim.cmd("normal! m'")
+        vim.cmd.edit(vim.fn.fnameescape(path))
+    end)
 end
 
 -- Markdown notes (replaces vimwiki): marksman follows links like
